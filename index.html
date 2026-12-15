@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Mi SAN 21</title>
+<style>
+:root{--bg:#07130f;--panel:#10231b;--panel2:#183328;--green:#35c982;--muted:#a8b9b0;--white:#f4fff8;--red:#ff7777;--gold:#f4c96b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,Arial}header{padding:22px 18px 14px;background:linear-gradient(135deg,#123c2b,#07130f)}h1{margin:0;font-size:25px}small,.muted{color:var(--muted)}main{padding:14px;max-width:760px;margin:auto}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:var(--panel);border:1px solid #244536;border-radius:16px;padding:14px;margin-bottom:12px}.stat strong{display:block;font-size:22px;color:var(--green);margin-top:5px}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.btn,button{border:0;border-radius:11px;background:var(--green);color:#052015;font-weight:700;padding:11px 13px;font-size:14px}.secondary{background:var(--panel2);color:var(--white);border:1px solid #315544}.danger{background:#542b2b;color:#ffeaea}.tabpage{display:none}.tabpage.active{display:block}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #315544;background:#081810;color:white;margin:5px 0 10px}label{display:block;color:var(--muted);font-size:13px} .row{display:flex;gap:8px;align-items:center;justify-content:space-between}.row>div:first-child{min-width:0}.pill{font-size:12px;padding:5px 8px;border-radius:20px;background:#244536;color:#bff5d8}.pending{background:#4b3b1a;color:#ffe3a0}.paid{background:#174c35;color:#bff5d8}.listitem{padding:11px 0;border-bottom:1px solid #244536}.listitem:last-child{border:0}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.actions button{padding:8px 10px}.week{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.notice{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none}
+</style></head><body>
+<header><div class="row"><div><small>ADMINISTRACIÓN DE SAN SEMANAL</small><h1>Mi SAN 21</h1><small>Inicio: jueves 12 de diciembre de 2026</small></div><span class="pill">21 turnos</span></div></header>
+<main>
+<section class="stats">
+<div class="card stat"><small>Recaudación semanal</small><strong id="weekly">RD$30,000</strong></div>
+<div class="card stat"><small>Dinero recaudado</small><strong id="collected">RD$0</strong></div>
+<div class="card stat"><small>Participantes</small><strong id="count">0 / 20</strong></div>
+<div class="card stat"><small>Turno actual</small><strong id="current">1 / 21</strong></div>
+</section>
+<nav class="tabs">
+<button onclick="tab('calendar')">Calendario</button><button class="secondary" onclick="tab('people')">Participantes</button><button class="secondary" onclick="tab('payments')">Cobros</button><button class="secondary" onclick="tab('turns')">Turnos</button><button class="secondary" onclick="tab('expenses')">Gastos</button><button class="secondary" onclick="tab('backup')">Respaldo</button>
+</nav>
+<section id="calendar" class="tabpage active">
+<div class="card"><div class="row"><div><b>Calendario de 21 semanas</b><div class="notice">Cada jueves. 20 turnos de participantes y el turno 21 administrativo.</div></div><span class="pill">RD$1,500</span></div><div id="weeks"></div></div>
+</section>
+<section id="people" class="tabpage">
+<div class="card"><b>Agregar participante</b><label>Nombre</label><input id="pname" placeholder="Nombre completo"><label>Teléfono</label><input id="phone" placeholder="Teléfono (opcional)" inputmode="tel"><button onclick="addPerson()">Agregar</button><div class="notice">Registra hasta 20 participantes. Puedes editar nombres eliminando y volviendo a agregar, siempre que no pierdas el respaldo.</div></div>
+<div class="card"><b>Lista de participantes</b><div id="peoplelist"></div></div>
+</section>
+<section id="payments" class="tabpage">
+<div class="card"><b>Registrar aportación</b><label>Semana</label><select id="payweek"></select><label>Participante</label><select id="payperson"></select><label>Monto recibido (RD$)</label><input id="payamount" type="number" value="1500"><button onclick="addPayment()">Registrar pago</button></div>
+<div class="card"><b>Historial de pagos</b><div id="paymentlist"></div></div>
+</section>
+<section id="turns" class="tabpage">
+<div class="card"><b>Control de entregas</b><div class="notice">El turno 21 está reservado para administración. La entrega a participantes se registra manualmente.</div><label>Turno</label><select id="turnselect"></select><label>Beneficiario / concepto</label><input id="turnname" placeholder="Nombre del beneficiario o gastos administrativos"><label>Monto entregado (RD$)</label><input id="turnamount" type="number" value="30000"><button onclick="saveTurn()">Guardar entrega</button></div>
+<div class="card"><b>Estado de los 21 turnos</b><div id="turnlist"></div></div>
+</section>
+<section id="expenses" class="tabpage">
+<div class="card"><b>Registrar gasto administrativo</b><label>Descripción</label><input id="expdesc" placeholder="Combustible, transporte, etc."><label>Monto (RD$)</label><input id="expamount" type="number" placeholder="0"><button onclick="addExpense()">Guardar gasto</button></div>
+<div class="card"><div class="row"><b>Gastos registrados</b><b id="expTotal">RD$0</b></div><div id="explist"></div></div>
+</section>
+<section id="backup" class="tabpage">
+<div class="card"><b>Respaldo de información</b><p class="notice">Exporta una copia de los participantes, pagos, turnos y gastos. Guárdala en un lugar seguro. La información permanece en este teléfono.</p><button onclick="exportData()">Exportar respaldo</button><label style="margin-top:14px">Restaurar respaldo JSON</label><input type="file" id="restorefile" accept=".json,application/json"><button class="secondary" onclick="importData()">Restaurar archivo</button><p class="notice">No desinstales la aplicación sin exportar primero una copia.</p></div>
+</section>
+</main>
+<script>
+const START=new Date(2026,11,12,12), FEE=1500, MAX=20;
+let db=JSON.parse(localStorage.getItem('misan21')||'null')||{people:[],payments:[],turns:{},expenses:[]};
+const money=n=>'RD$'+Number(n||0).toLocaleString('es-DO',{maximumFractionDigits:2});
+const date=i=>{let d=new Date(START);d.setDate(d.getDate()+7*i);return d.toLocaleDateString('es-DO',{day:'2-digit',month:'short',year:'numeric'});};
+function save(){localStorage.setItem('misan21',JSON.stringify(db));render();}
+function tab(id){document.querySelectorAll('.tabpage').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.add('secondary'));event.target.classList.remove('secondary');}
+function addPerson(){let name=document.getElementById('pname').value.trim();if(!name)return alert('Escribe el nombre.');if(db.people.length>=MAX)return alert('Ya hay 20 participantes.');db.people.push({id:Date.now(),name,phone:document.getElementById('phone').value.trim()});document.getElementById('pname').value='';document.getElementById('phone').value='';save();}
+function delPerson(id){if(confirm('¿Eliminar este participante?')){db.people=db.people.filter(p=>p.id!==id);db.payments=db.payments.filter(p=>p.person!==id);save();}}
+function addPayment(){let week=+payweek.value,person=+payperson.value,amount=+payamount.value;if(!person||!amount)return alert('Selecciona participante y monto.');let old=db.payments.find(p=>p.week===week&&p.person===person);if(old){if(!confirm('Ya existe un pago para esa semana. ¿Agregar otro registro?'))return;}db.payments.push({week,person,amount,date:new Date().toISOString()});save();}
+function addExpense(){let desc=expdesc.value.trim(),amount=+expamount.value;if(!desc||amount<=0)return alert('Completa descripción y monto.');db.expenses.push({desc,amount,date:new Date().toISOString()});expdesc.value='';expamount.value='';save();}
+function saveTurn(){let n=+turnselect.value,name=turnname.value.trim(),amount=+turnamount.value;if(!name||amount<0)return alert('Completa el beneficiario o concepto.');db.turns[n]={name,amount,delivered:true,date:new Date().toISOString()};save();}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-mi-san-21.json';a.click();URL.revokeObjectURL(a.href);}
+function importData(){let f=restorefile.files[0];if(!f)return alert('Selecciona un archivo.');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.people||!x.payments||!x.turns||!x.expenses)throw 0;if(confirm('Esto reemplazará los datos actuales. ¿Continuar?')){db=x;save();alert('Respaldo restaurado.')}}catch(e){alert('Archivo no válido.')}};r.readAsText(f);}
+function render(){
+ weekly.textContent=money(MAX*FEE);collected.textContent=money(db.payments.reduce((s,p)=>s+p.amount,0));count.textContent=db.people.length+' / 20';current.textContent='1 / 21';
+ weeks.innerHTML=Array.from({length:21},(_,i)=>{let paid=db.payments.filter(p=>p.week===i+1).length;let t=db.turns[i+1];return `<div class="listitem week"><div><b>Semana ${i+1}</b><div class="notice">${date(i)} · ${i===20?'Turno administrativo':'Turno de participante'}</div><small>${paid} de ${db.people.length} participantes pagaron</small></div><span class="pill ${t?'paid':'pending'}">${t?'Entregado':'Pendiente'}</span></div>`}).join('');
+ peoplelist.innerHTML=db.people.map(p=>`<div class="listitem row"><div><b>${esc(p.name)}</b><div class="notice">${esc(p.phone||'Sin teléfono')}</div></div><button class="danger" onclick="delPerson(${p.id})">Eliminar</button></div>`).join('')||'<p class="notice">Aún no hay participantes.</p>';
+ payweek.innerHTML=Array.from({length:21},(_,i)=>`<option value="${i+1}">Semana ${i+1} · ${date(i)}</option>`).join('');
+ payperson.innerHTML=db.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ paymentlist.innerHTML=db.payments.slice().reverse().map(p=>{let person=db.people.find(x=>x.id===p.person);return `<div class="listitem row"><div><b>${esc(person?.name||'Participante eliminado')}</b><div class="notice">Semana ${p.week} · ${new Date(p.date).toLocaleDateString('es-DO')}</div></div><b>${money(p.amount)}</b></div>`}).join('')||'<p class="notice">No hay pagos registrados.</p>';
+ turnselect.innerHTML=Array.from({length:21},(_,i)=>`<option value="${i+1}">Turno ${i+1}${i===20?' · Administración':''}</option>`).join('');
+ turnlist.innerHTML=Array.from({length:21},(_,i)=>{let t=db.turns[i+1];return `<div class="listitem row"><div><b>Turno ${i+1}</b><div class="notice">${i===20?'Administración':`Beneficiario: ${esc(t?.name||'Sin asignar')}`}</div></div><span class="pill ${t?'paid':'pending'}">${t?money(t.amount):'Pendiente'}</span></div>`}).join('');
+ expTotal.textContent=money(db.expenses.reduce((s,e)=>s+e.amount,0));
+ explist.innerHTML=db.expenses.map(e=>`<div class="listitem row"><div><b>${esc(e.desc)}</b><div class="notice">${new Date(e.date).toLocaleDateString('es-DO')}</div></div><b>${money(e.amount)}</b></div>`).join('')||'<p class="notice">No hay gastos registrados.</p>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+render();
+</script></body></html>

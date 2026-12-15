@@ -1,0 +1,61 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Fix project structure
+        run: |
+          rm -rf "Mi_SAN_21_actualizado (2)" *.zip
+          # Si no existe app, crearla
+          if [ ! -d app ]; then
+            mkdir -p app/src/main/java/com/misan21/app
+            # Mover build.gradle de app
+            if [ -f build.gradle ]; then mv build.gradle app/build.gradle; fi
+            # Mover AndroidManifest
+            if [ -f AndroidManifest.xml ]; then mv AndroidManifest.xml app/src/main/AndroidManifest.xml; fi
+            # Mover MainActivity
+            if [ -f MainActivity.java ]; then mv MainActivity.java app/src/main/java/com/misan21/app/MainActivity.java; fi
+            # Mover res si existe
+            if [ -d res ]; then mv res app/src/main/res; fi
+            # Mover otros java
+            for f in *.java; do [ -f "$f" ] && mv "$f" app/src/main/java/com/misan21/app/; done
+          fi
+          # Crear build.gradle de raiz
+          cat > build.gradle <<'EOF'
+          buildscript {
+            repositories { google(); mavenCentral() }
+            dependencies { classpath 'com.android.application:8.2.2' }
+          }
+          allprojects {
+            repositories { google(); mavenCentral() }
+          }
+          EOF
+          cat app/build.gradle
+          ls -R app | head -n 100
+
+      - name: Build Debug APK
+        run: |
+          gradle :app:assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiSAN21-debug
+          path: app/build/outputs/apk/debug/*.apk

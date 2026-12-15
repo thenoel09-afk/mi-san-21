@@ -1,0 +1,41 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          unzip -o "Mi_SAN_21_actualizado (2).zip" -d unzipped
+          ls -R unzipped | head -n 100
+          if [ -d "unzipped/Mi_SAN_21_actualizado" ]; then
+            cp -r unzipped/Mi_SAN_21_actualizado/. .
+          else
+            cp -r unzipped/. .
+          fi
+          ls -la
+          ls -la app || true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk

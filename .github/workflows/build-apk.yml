@@ -1,0 +1,54 @@
+name: Build MiSAN21 APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix project structure
+        run: |
+          rm -rf "Mi_SAN_21_actualizado (2)" *.zip || true
+          if [ ! -d app ]; then
+            mkdir -p app/src/main/java/com/misan21/app
+            mkdir -p app/src/main/res/values
+            mkdir -p app/src/main/assets
+            [ -f build.gradle ] && mv build.gradle app/build.gradle || true
+            [ -f settings.gradle ] && mv settings.gradle settings.gradle || true
+            [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/AndroidManifest.xml || true
+            [ -f MainActivity.java ] && mv MainActivity.java app/src/main/java/com/misan21/app/MainActivity.java || true
+            [ -f activity_main.xml ] && mv activity_main.xml app/src/main/res/layout/activity_main.xml || true
+            [ -f styles.xml ] && mv styles.xml app/src/main/res/values/styles.xml || true
+            [ -f colors.xml ] && mv colors.xml app/src/main/res/values/colors.xml || true
+            [ -f strings.xml ] && mv strings.xml app/src/main/res/values/strings.xml || true
+            echo "include ':app'" > settings.gradle
+          fi
+          mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+          ls -R app/src/main/assets
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew || true
+          ./gradlew assembleDebug
+
+      - name: Publicar APK en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-${{ github.run_number }}
+          name: MiSAN21 v1.0
+          files: app/build/outputs/apk/debug/app-debug.apk
